@@ -305,6 +305,7 @@ textarea{min-height:80px}
   <h2>שאלות ויצירת קשר</h2>
   <div class="box" id="contact"></div>
   <p class="hint" id="modeline"></p>
+  <a id="adminlink" class="btn" href="admin.html" hidden style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px">ניהול תצפיות (למנהלים)</a>
 </section>
 </main>
 
@@ -364,7 +365,7 @@ const RKEY='algae-researcher',params=new URLSearchParams(location.search);
 try{if(params.has('researcher'))localStorage.setItem(RKEY,'1');if(params.has('public'))localStorage.removeItem(RKEY)}catch(x){}
 let researcher=!!CFG.SAMPLES_PUBLIC||params.has('researcher');
 try{researcher=researcher||(!params.has('public')&&localStorage.getItem(RKEY)==='1')}catch(x){}
-$('#samplefs').hidden=!researcher;$('#sampleguide').hidden=!researcher;
+$('#samplefs').hidden=!researcher;$('#sampleguide').hidden=!researcher;$('#adminlink').hidden=!researcher;
 if(researcher&&!CFG.SAMPLES_PUBLIC){
   const t=document.createElement('p');t.textContent='מצב חוקרים: כולל דגימות פיזיות';t.style.cssText='margin:0 0 12px;color:#ffd7cf;font-weight:700';
   document.querySelector('header .wrap>div').appendChild(t);
