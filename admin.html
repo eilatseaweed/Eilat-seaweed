@@ -65,8 +65,8 @@ a{color:inherit}
 </head>
 <body>
 <header><div class="wrap">
-  <div><h1>ניהול תצפיות</h1><small>אצות המפרץ · גישה למנהלים בלבד · <a href="./">חזרה לאפליקציה</a></small></div>
-  <div id="who" hidden><small id="whomail"></small><button class="btn sm" id="logout" type="button">יציאה</button></div>
+  <div><h1>ניהול תצפיות</h1><small>אצות המפרץ · גישה למנהלים בלבד</small></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn sm" href="./" style="text-decoration:none;display:inline-flex;align-items:center;background:#fff;color:#063a4a">← חזרה לאפליקציה</a><span id="who" hidden><small id="whomail"></small> <button class="btn sm" id="logout" type="button">התנתקות</button></span></div>
 </div></header>
 
 <main class="wrap">
@@ -123,7 +123,7 @@ $('#lf').addEventListener('submit',async e=>{
   if(error){m.classList.add('err');m.textContent=/rate|seconds/i.test(error.message)?'נשלחו יותר מדי בקשות. חכו כמה דקות ונסו שוב.':'השליחה נכשלה: '+error.message}
   else m.textContent='נשלח! פתחו את המייל ולחצו על הקישור. כדאי לבדוק גם בתיקיית הספאם.';
 });
-$('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('#logout').addEventListener('click',async()=>{if(!confirm('להתנתק מחשבון המנהל?\n\nכדי להיכנס שוב תצטרכו לבקש קישור חדש במייל. כדי רק לחזור לאפליקציה, לחצו "חזרה לאפליקציה".'))return;await sb.auth.signOut();location.reload()});
 
 async function enter(session){
   if(!session){$('#login').hidden=false;$('#panel').hidden=true;$('#who').hidden=true;status('');return}
