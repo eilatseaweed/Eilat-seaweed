@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול תצפיות · אצות המפרץ</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#063a4a">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06181e);--ink:light-dark(#0b2530,#e4f0f2);--mute:light-dark(#4d6670,#9db6bd);--sea:light-dark(#063a4a,#0a4255);--alg:light-dark(#23804c,#4cc283);--cor:#ff5a3c;--line:light-dark(#d3e1e5,#1d3943);--card:light-dark(#eff6f7,#0c252d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rubik,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--sea);color:#fff;padding:16px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:28px}
+header small{color:#bfe3ea;display:block}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--cor);border-color:var(--cor);color:#fff}
+.btn.ok{background:var(--alg);border-color:var(--alg);color:#fff}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:15px}
+header .btn{background:transparent;color:#fff;border-color:#ffffff55}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:60px}
+main{padding:18px 0 60px}
+.msg{padding:12px 14px;border-radius:10px;background:var(--card);margin:12px 0}
+.msg.err{border-inline-start:4px solid var(--cor)}
+#login{max-width:420px;margin:30px auto}
+#login label{display:block;font-weight:700;margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats button{background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px;text-align:start}
+.stats button[aria-pressed=true]{border-color:var(--sea)}
+.stats b{display:block;font:700 28px Rubik,sans-serif}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 220px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk input{width:22px;height:22px;min-height:0}
+.list{display:grid;gap:12px}
+.ob{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;background:var(--card);border-radius:14px;padding:12px;border-inline-start:5px solid var(--mute)}
+.ob.v{border-color:var(--alg)}.ob.r{border-color:var(--cor)}
+@media(max-width:600px){.ob{grid-template-columns:minmax(0,1fr)}}
+.ob img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--line);display:block}
+.ob h2{font-size:19px;direction:ltr;text-align:end;unicode-bidi:isolate}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 8px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:8px}
+.facts span b{font-weight:700}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;color:#fff;background:var(--mute);margin-inline-start:6px}
+.tag.s{background:var(--cor)}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:600px){.edit{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.acts .grow{flex:1}
+.saved{color:var(--alg);font-weight:700;font-size:14px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>ניהול תצפיות</h1><small>אצות המפרץ · גישה למנהלים בלבד</small></div>
+  <div id="who" hidden><small id="whomail"></small><button class="btn sm" id="logout" type="button">יציאה</button></div>
+</div></header>
+
+<main class="wrap">
+<p id="status" class="msg">טוען…</p>
+
+<section id="login" hidden>
+  <h2>כניסה</h2>
+  <p>מקלידים את כתובת המייל של המנהל, ונשלח אליה קישור כניסה. אין צורך בסיסמה.</p>
+  <form id="lf">
+    <label for="email">מייל</label>
+    <input id="email" type="email" autocomplete="email" required dir="ltr">
+    <button class="btn pri" type="submit" style="margin-top:12px;width:100%">שליחת קישור כניסה</button>
+  </form>
+  <p id="lmsg" class="msg" hidden></p>
+</section>
+
+<section id="panel" hidden>
+  <div class="stats">
+    <button type="button" data-f="pending" aria-pressed="true"><b id="n-p">0</b>ממתינות לאימות</button>
+    <button type="button" data-f="verified" aria-pressed="false"><b id="n-v">0</b>מאומתות</button>
+    <button type="button" data-f="rejected" aria-pressed="false"><b id="n-r">0</b>נדחו</button>
+    <button type="button" data-f="all" aria-pressed="false"><b id="n-a">0</b>הכול</button>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="חיפוש לפי קוד, אתר, כינוי או מין">
+    <label class="chk"><input type="checkbox" id="onlys"> רק דגימות</label>
+    <button class="btn" type="button" id="csv">הורדה לאקסל (CSV)</button>
+    <button class="btn" type="button" id="reload">רענון</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const CFG=window.APP_CONFIG||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='מאומת',R='נדחה',P='ממתין לאימות';
+let sb=null,obs=[],filter='pending';
+function status(t,err){const s=$('#status');s.hidden=!t;s.textContent=t||'';s.classList.toggle('err',!!err)}
+
+try{sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY)}catch(e){}
+if(!sb){status('לא הצלחתי להתחבר למאגר. בדקו את config.js ואת הקליטה.',true)}
+
+/* ---------- auth ---------- */
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('#email').value.trim();if(!email)return;
+  const m=$('#lmsg');m.hidden=false;m.classList.remove('err');m.textContent='שולח…';
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  if(error){m.classList.add('err');m.textContent=/rate|seconds/i.test(error.message)?'נשלחו יותר מדי בקשות. חכו כמה דקות ונסו שוב.':'השליחה נכשלה: '+error.message}
+  else m.textContent='נשלח! פתחו את המייל ולחצו על הקישור. כדאי לבדוק גם בתיקיית הספאם.';
+});
+$('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+
+async function enter(session){
+  if(!session){$('#login').hidden=false;$('#panel').hidden=true;$('#who').hidden=true;status('');return}
+  $('#login').hidden=true;$('#who').hidden=false;$('#whomail').textContent=session.user.email+' · ';
+  const {data:isAdmin,error}=await sb.rpc('is_admin');
+  if(error||!isAdmin){status('המייל הזה לא מוגדר כמנהל. אפשר להוסיף אותו ב-Supabase (ראו בהוראות).',true);return}
+  $('#panel').hidden=false;load();
+}
+let entered=false;
+if(sb){
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(ev==='SIGNED_IN'&&entered)return;entered=!!session;setTimeout(()=>enter(session),0);if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)}});
+}
+
+/* ---------- data ---------- */
+async function load(){
+  status('טוען תצפיות…');
+  const {data,error}=await sb.from('observations').select('*').order('ts',{ascending:false}).limit(1000);
+  if(error){status('טעינה נכשלה: '+error.message,true);return}
+  obs=data||[];status('');render();
+}
+const kind=o=>o.status===V?'verified':o.status===R?'rejected':'pending';
+const photoUrl=p=>p?sb.storage.from('photos').getPublicUrl(p).data.publicUrl:'';
+const img=s=>typeof s==='string'&&s.startsWith('data:image/')?s:'';
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),os=$('#onlys').checked;
+  return obs.filter(o=>(filter==='all'||kind(o)===filter)&&(!os||o.sample)&&(!q||[o.code,o.site,o.observer,o.species].join(' ').toLowerCase().includes(q)));
+}
+function render(){
+  $('#n-p').textContent=obs.filter(o=>kind(o)==='pending').length;
+  $('#n-v').textContent=obs.filter(o=>kind(o)==='verified').length;
+  $('#n-r').textContent=obs.filter(o=>kind(o)==='rejected').length;
+  $('#n-a').textContent=obs.length;
+  const a=filtered();
+  $('#list').innerHTML=a.length?a.map(card).join(''):'<p class="empty">אין תצפיות להצגה בסינון הזה.</p>';
+}
+function card(o){
+  const k=kind(o),full=photoUrl(o.photo_path),f=(l,v)=>v!==null&&v!==''&&v!==undefined?`<span>${l}: <b>${esc(v)}</b></span>`:'';
+  return `<article class="ob ${k==='verified'?'v':k==='rejected'?'r':''}" data-c="${esc(o.code)}">
+  <div>${img(o.thumb)?`<img src="${esc(img(o.thumb))}" alt="">`:'<img alt="">'}${full.startsWith('https://')?`<a href="${esc(full)}" target="_blank" rel="noopener" style="font-size:14px">תמונה מלאה</a>`:''}</div>
+  <div>
+    <h2>${esc(o.code)}</h2>
+    <div class="meta">${esc(o.obs_date||'')} ${esc(o.obs_time||'')} · ${esc(o.site||(o.lat!=null?o.lat+', '+o.lon:'ללא מיקום'))}${o.sample?'<span class="tag s">דגימה</span>':''}<span class="tag">${esc(o.status||P)}</span></div>
+    <div class="facts">${f('אורך (ס"מ)',o.length_cm)}${f('רוחב',o.width_cm)}${f('צבע',o.color)}${f('צורה',o.shape)}${f('מצע',o.substrate)}${f('עומק',o.depth_m)}${f('היכן',o.habitat)}${f('חיבור',o.attached)}${f('שכיחות',o.abundance)}${f('כינוי',o.observer)}${f('קבוצה',o.grp)}${f('שימור',o.preservation)}${f('מיקום',o.loc_src)}${o.lat!=null?`<span><a href="https://www.google.com/maps?q=${encodeURIComponent(o.lat+','+o.lon)}" target="_blank" rel="noopener">במפה</a></span>`:''}</div>
+    ${o.notes?`<p class="meta">הערות המשתתף: ${esc(o.notes)}</p>`:''}
+    <div class="edit">
+      <input class="sp" placeholder="זיהוי (שם המין)" value="${esc(o.species||'')}">
+      <input class="ln" placeholder="הערות מעבדה" value="${esc(o.lab_notes||'')}">
+    </div>
+    <div class="acts">
+      <button class="btn sm ok" data-a="v" type="button">מאומת</button>
+      <button class="btn sm" data-a="r" type="button">נדחה</button>
+      <button class="btn sm" data-a="p" type="button">החזרה להמתנה</button>
+      <button class="btn sm" data-a="save" type="button">שמירת זיהוי והערות</button>
+      <span class="grow saved"></span>
+      <button class="btn sm" data-a="del" type="button" style="color:var(--cor)">מחיקה</button>
+    </div>
+  </div></article>`;
+}
+
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const el=b.closest('.ob'),code=el.dataset.c,o=obs.find(x=>x.code===code);if(!o)return;
+  const note=el.querySelector('.saved'),a=b.dataset.a;
+  const patch={species:el.querySelector('.sp').value.trim()||null,lab_notes:el.querySelector('.ln').value.trim()||null};
+  if(a==='v')patch.status=V;if(a==='r')patch.status=R;if(a==='p')patch.status=P;
+  if(a==='del'){
+    if(!confirm(`למחוק לצמיתות את התצפית ${code}, כולל התמונה? אי אפשר לבטל.`))return;
+    b.disabled=true;
+    if(o.photo_path)await sb.storage.from('photos').remove([o.photo_path]);
+    const {error}=await sb.from('observations').delete().eq('code',code);
+    if(error){b.disabled=false;note.textContent='המחיקה נכשלה: '+error.message;return}
+    obs=obs.filter(x=>x.code!==code);render();status(`התצפית ${code} נמחקה.`);setTimeout(()=>status(''),3000);return;
+  }
+  b.disabled=true;note.textContent='שומר…';
+  const {error}=await sb.from('observations').update(patch).eq('code',code);
+  b.disabled=false;
+  if(error){note.textContent='השמירה נכשלה: '+error.message;return}
+  Object.assign(o,patch);
+  if(patch.status&&filter!=='all'&&kind(o)!==filter){render();status(`${code} סומנה כ"${patch.status}".`);setTimeout(()=>status(''),2500)}
+  else{render();const n=document.querySelector(`.ob[data-c="${CSS.escape(code)}"] .saved`);if(n){n.textContent='נשמר ✓';setTimeout(()=>n.textContent='',2000)}}
+});
+
+document.querySelectorAll('.stats button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.stats button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+$('#q').addEventListener('input',render);$('#onlys').addEventListener('change',render);
+$('#reload').addEventListener('click',load);
+
+const COLS=['code','obs_date','obs_time','site','lat','lon','loc_src','loc_accuracy_m','depth_m','habitat','length_cm','width_cm','scale','scale_mm','color','shape','substrate','attached','abundance','sample','preservation','observer','grp','status','species','lab_notes','notes','created_at'];
+$('#csv').addEventListener('click',()=>{
+  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const rows=[[...COLS,'photo_url'].join(','),...filtered().map(o=>[...COLS.map(c=>q(o[c])),q(photoUrl(o.photo_path))].join(','))];
+  const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const d=new Date(),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`algae-observations-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.csv`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+}
+</script>
+</body>
+</html>
