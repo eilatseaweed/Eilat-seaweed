@@ -5,8 +5,16 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://exyifpqxtgkdymjgwwok.supabase.co",
   SUPABASE_KEY: "sb_publishable_LsYnjdi09joKtj28KhbY_w_dB4z4ZQo",   // מפתח ציבורי, בטוח שיהיה גלוי
 
-  // יופיע במדריך שבאפליקציה, בהוראות מסירת הדגימה
-  LAB_CONTACT: "נקודת מסירה ופרטי קשר: יעודכן בקרוב",
+  // פרטי קשר שמופיעים לכולם בלשונית "מדריך"
+  CONTACT_NAME: "איתן",
+  CONTACT_PHONE: "058-5095860",
+  CONTACT_EMAIL: "eitansol@ocean.org.il",
+
+  // דגימות פיזיות: false = מופיע רק בקישור לחוקרים (?researcher). true = מופיע לכולם
+  SAMPLES_PUBLIC: false,
+
+  // יופיע בהוראות מסירת הדגימה (רק במצב חוקרים)
+  LAB_CONTACT: "לתיאום מסירה: איתן, 058-5095860 או eitansol@ocean.org.il",
 
   // קידומת לקוד הקטלוג
   CODE_PREFIX: "EIL-ALG"

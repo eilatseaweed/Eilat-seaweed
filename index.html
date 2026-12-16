@@ -212,7 +212,7 @@ textarea{min-height:80px}
     </div>
   </fieldset>
 
-  <fieldset>
+  <fieldset id="samplefs" hidden>
     <legend>דגימה פיזית</legend>
     <label class="chk"><input type="checkbox" id="sample"> לקחתי דגימה למעבדה</label>
     <div id="samplebox" hidden>
@@ -283,6 +283,7 @@ textarea{min-height:80px}
   <div class="refs" id="refgrid"></div>
   <p class="hint">הקטרים לפי בנק ישראל. מודדים לרוחב המטבע, מקצה לקצה.</p>
 
+  <div id="sampleguide" hidden>
   <h2>איך לוקחים דגימה למעבדה</h2>
   <div class="box"><b>לפני הכול:</b> איסוף רק בליווי מבוגר ורק במקום שמותר. בשמורות טבע, כמו שמורת חוף אלמוג, צריך היתר מרשות הטבע והגנים.</div>
   <ol>
@@ -294,12 +295,16 @@ textarea{min-height:80px}
     <li>לבדיקת DNA: חתיכה קטנה ונקייה בשקית נפרדת עם סיליקה ג'ל.</li>
     <li>מוסרים למעבדה תוך 24 שעות. <span id="labc"></span></li>
   </ol>
+  </div>
   <h2>בטיחות בים</h2>
   <ul>
     <li>לא נכנסים למים לבד, וילדים רק עם מבוגר.</li>
     <li>נועלים נעלי מים ולא דורכים על אלמוגים.</li>
     <li>לא נוגעים בקיפודי ים, באלמוגים או בדגים, וזהירות מדג אבן.</li>
   </ul>
+  <h2>שאלות ויצירת קשר</h2>
+  <div class="box" id="contact"></div>
+  <p class="hint" id="modeline"></p>
 </section>
 </main>
 
@@ -353,6 +358,25 @@ $('#ref').innerHTML=REFS.map(r=>`<option value="${r.id}">${r.name}${r.mm?` · ${
 $('#refgrid').innerHTML=REFS.filter(r=>r.mm).map(r=>`<div><b>${r.mm}</b>מ"מ · ${r.name}</div>`).join('');
 $('#site').innerHTML=SITES.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
 $('#labc').textContent=CFG.LAB_CONTACT||'';
+
+/* ---------- researcher mode ---------- */
+const RKEY='algae-researcher',params=new URLSearchParams(location.search);
+try{if(params.has('researcher'))localStorage.setItem(RKEY,'1');if(params.has('public'))localStorage.removeItem(RKEY)}catch(x){}
+let researcher=!!CFG.SAMPLES_PUBLIC||params.has('researcher');
+try{researcher=researcher||(!params.has('public')&&localStorage.getItem(RKEY)==='1')}catch(x){}
+$('#samplefs').hidden=!researcher;$('#sampleguide').hidden=!researcher;
+if(researcher&&!CFG.SAMPLES_PUBLIC){
+  const t=document.createElement('p');t.textContent='מצב חוקרים: כולל דגימות פיזיות';t.style.cssText='margin:0 0 12px;color:#ffd7cf;font-weight:700';
+  document.querySelector('header .wrap>div').appendChild(t);
+  $('#modeline').textContent='האפליקציה במצב חוקרים במכשיר הזה. לחזרה למצב הרגיל, פותחים את הכתובת עם ‎?public בסופה.';
+}
+{
+  const c=$('#contact'),nm=CFG.CONTACT_NAME||'',ph=(CFG.CONTACT_PHONE||'').trim(),em=(CFG.CONTACT_EMAIL||'').trim();
+  const p=document.createElement('p');p.style.margin='0 0 8px';p.textContent=`יש שאלה, מצאתם משהו מעניין או רוצים להצטרף עם כיתה או קבוצה? ${nm?'דברו עם '+nm+'.':''}`;c.appendChild(p);
+  if(ph){const a=document.createElement('a');a.href='tel:+972'+ph.replace(/\D/g,'').replace(/^0/,'');a.textContent='📞 '+ph;a.dir='ltr';a.style.cssText='display:block;font-weight:700;margin:4px 0';c.appendChild(a)}
+  if(em&&/^[^@\s]+@[^@\s]+$/.test(em)){const a=document.createElement('a');a.href='mailto:'+em;a.textContent='✉️ '+em;a.dir='ltr';a.style.cssText='display:block;font-weight:700;margin:4px 0';c.appendChild(a)}
+  c.hidden=!(nm||ph||em);
+}
 const pad=n=>String(n).padStart(2,'0');
 function setNow(){const d=new Date();$('#date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('#time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`}
 setNow();
