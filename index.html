@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אצות המפרץ</title>
+<meta name="description" content="מדע קהילתי לתיעוד אצות במפרץ אילת">
+<meta name="theme-color" content="#063a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="אצות">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06181e);--ink:light-dark(#0b2530,#e4f0f2);--mute:light-dark(#4d6670,#9db6bd);--sea:light-dark(#063a4a,#0a4255);--alg:light-dark(#23804c,#4cc283);--cor:#ff5a3c;--line:light-dark(#d3e1e5,#1d3943);--card:light-dark(#eff6f7,#0c252d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Rubik,Assistant,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--sea);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:flex-end;gap:16px;padding-top:18px}
+header h1{font-size:clamp(30px,7vw,44px)}
+header p{margin:6px 0 16px;color:#bfe3ea}
+header svg{flex:none;width:110px;height:100px;margin-inline-start:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav button{flex:1;min-height:48px;background:none;border:0;border-bottom:3px solid transparent;font-weight:700;color:var(--mute)}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--cor)}
+
+main{padding:16px 0 60px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:20px 0 8px}
+legend{font:700 21px Rubik,sans-serif;padding:0 0 8px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:80px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.hint{color:var(--mute);font-size:15px;margin:4px 0}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--cor);border-color:var(--cor);color:#fff}
+.btn.big{width:100%;font-size:19px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;margin:0;border:2px dashed var(--line);border-radius:14px;background:var(--card);font-weight:700;text-align:center;padding:10px;position:relative}
+.pick label.main{border-color:var(--cor);color:var(--cor)}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.pick svg{width:34px;height:34px}
+#stage{margin-top:12px}
+#cv{width:100%;height:auto;border-radius:12px;touch-action:none;background:#000;display:block}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.modes button{flex:1 1 110px;min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.modes button[aria-pressed=true]{border-color:currentColor}
+#m-ref{color:var(--cor)}#m-len{color:var(--alg)}#m-wid{color:#c48a00}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.res div{background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.res b{display:block;font:700 26px Rubik,sans-serif}
+.res span{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0}
+.chk input{width:24px;height:24px;min-height:0}
+#samplebox{background:var(--card);border-radius:12px;padding:4px 14px 12px;margin-bottom:8px}
+#status{font-size:15px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--card)}
+#status.warn{border-inline-start:4px solid var(--cor)}
+.msg{padding:10px 14px;border-radius:10px;background:var(--card);margin:10px 0}
+.msg.err{border-inline-start:4px solid var(--cor)}
+#gps{margin-top:10px;width:100%}
+
+#done{text-align:center;padding:10px 0}
+#done .code{font:700 clamp(26px,8vw,42px) Rubik,sans-serif;direction:ltr;margin:6px 0}
+#qr{display:inline-block;background:#fff;padding:8px;border-radius:12px;margin:10px 0}
+#qr svg,#qr2 svg{display:block;width:180px;height:180px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--sea);color:#fff;border-radius:12px;padding:12px}
+.stats b{display:block;font:700 30px Rubik,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 180px}
+.tools .chk{margin:0}
+.cards{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:0;border-radius:14px;padding:8px;text-align:start;width:100%}
+.card img,.card .ph{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--line)}
+.card b{font:700 17px Rubik,sans-serif;direction:ltr;unicode-bidi:isolate}
+.card small{display:block;color:var(--mute);font-size:14px}
+.tag{display:inline-block;background:var(--cor);color:#fff;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;margin-inline-start:6px}
+.tag.ok{background:var(--alg)}.tag.wait{background:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+#csvbox{width:100%;min-height:140px;direction:ltr;font-size:13px;margin-top:8px}
+
+#sheet{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheet .in{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#sheet img{width:100%;border-radius:12px}
+#sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0}
+#sheet dt{color:var(--mute)}#sheet dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#sheet .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+#sheet h2{direction:ltr;font-size:24px}
+
+.guide h2{font-size:26px;margin:22px 0 10px}
+.guide ol,.guide ul{padding-inline-start:22px;margin:0}
+.guide li{margin:6px 0}
+.guide .box{background:var(--card);border-radius:14px;padding:14px 16px;margin:12px 0}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.refs div{background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.refs b{display:block;font:700 22px Rubik,sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>אצות המפרץ</h1>
+      <p>מדע קהילתי במפרץ אילת: מצלמים, מודדים ומקטלגים</p>
+    </div>
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M40 110C38 80 52 66 44 44S50 12 58 4" fill="none" stroke="#4cc283" stroke-width="7" stroke-linecap="round"/>
+      <path d="M45 70c-14-6-22-2-28 6M47 50c12-8 22-6 28 0M44 32c-10-6-18-6-24 0" fill="none" stroke="#4cc283" stroke-width="5" stroke-linecap="round"/>
+      <path d="M78 110c2-22 14-30 10-48" fill="none" stroke="#e0533c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M84 80c8-4 14-2 18 4M88 64c-6-6-12-6-16-2" fill="none" stroke="#e0533c" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="104" cy="100" r="11" fill="#d9dde0" stroke="#9aa3a8" stroke-width="2"/>
+      <text x="104" y="104" text-anchor="middle" font-size="10" font-family="Rubik" fill="#45525a">10</text>
+    </svg>
+  </div>
+</header>
+<nav><div class="wrap">
+  <button data-v="new" aria-current="true">תצפית חדשה</button>
+  <button data-v="list">התצפיות</button>
+  <button data-v="guide">מדריך</button>
+</div></nav>
+
+<main class="wrap">
+<p id="status">טוען…</p>
+
+<section class="view" id="v-new">
+<form id="f" novalidate>
+  <div id="formbody">
+  <fieldset>
+    <legend>צילום</legend>
+    <p class="hint">הניחו מטבע או סרגל צמוד לאצה ובאותו גובה, וצלמו ישר מלמעלה.</p>
+    <div class="pick">
+      <label class="main" for="cam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="camtxt">צילום עכשיו</span><input id="cam" type="file" accept="image/*" capture="environment">
+      </label>
+      <label for="gal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>
+        <span>מהגלריה</span><input id="gal" type="file" accept="image/*">
+      </label>
+    </div>
+    <div id="stage" hidden>
+      <div class="modes">
+        <button type="button" id="m-ref" aria-pressed="true">סמנו את הסקאלה</button>
+        <button type="button" id="m-len" aria-pressed="false">סמנו אורך</button>
+        <button type="button" id="m-wid" aria-pressed="false">רוחב (רשות)</button>
+      </div>
+      <p class="hint" id="mhint"></p>
+      <canvas id="cv"></canvas>
+      <div class="row">
+        <div><label for="ref">חפץ הסקאלה</label><select id="ref"></select></div>
+        <div id="custwrap" hidden><label for="cust">אורך החפץ (מ"מ)</label><input id="cust" type="number" inputmode="decimal" value="100" min="1"></div>
+      </div>
+      <div class="res">
+        <div><b id="r-len">–</b><span>אורך (ס"מ)</span></div>
+        <div><b id="r-wid">–</b><span>רוחב (ס"מ)</span></div>
+        <div><b id="r-px">–</b><span>פיקסלים למ"מ</span></div>
+      </div>
+      <button type="button" class="btn" id="clr" style="margin-top:10px">ניקוי הסימונים</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>מתי ואיפה</legend>
+    <div class="row">
+      <div><label for="date">תאריך</label><input id="date" type="date"></div>
+      <div><label for="time">שעה</label><input id="time" type="time"></div>
+    </div>
+    <button type="button" class="btn" id="gps">המיקום שלי עכשיו</button>
+    <label for="site">או בחרו אתר</label><select id="site"></select>
+    <div class="row">
+      <div><label for="lat">קו רוחב</label><input id="lat" inputmode="decimal" placeholder="29.5"></div>
+      <div><label for="lon">קו אורך</label><input id="lon" inputmode="decimal" placeholder="34.9"></div>
+    </div>
+    <p class="hint" id="lochint">אפשר להשתמש במיקום הטלפון, לבחור אתר, או שהמיקום יילקח מהתמונה.</p>
+    <div class="row">
+      <div><label for="depth">עומק (מטרים)</label><input id="depth" type="number" inputmode="decimal" min="0" step="0.1"></div>
+      <div><label for="habitat">היכן נמצאה</label><select id="habitat"><option value="">בחרו</option><option>על החוף, נסחפה</option><option>מים רדודים, עד מטר</option><option>שנורקל</option><option>צלילה</option></select></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>תיאור האצה</legend>
+    <div class="row">
+      <div><label for="color">צבע עיקרי</label><select id="color"><option value="">בחרו</option><option>ירוקה</option><option>חומה / צהבהבה</option><option>אדומה / ורודה</option><option>לבנה / גירנית</option><option>לא בטוח</option></select></div>
+      <div><label for="shape">צורה</label><select id="shape"><option value="">בחרו</option><option>חוטים דקים</option><option>עלים שטוחים</option><option>מסועפת</option><option>כדורים או שלפוחיות</option><option>קרום על סלע</option><option>מפרקים קשים (גירנית)</option><option>אחר</option></select></div>
+      <div><label for="sub">מצע</label><select id="sub"><option value="">בחרו</option><option>סלע</option><option>חול</option><option>אלמוג מת</option><option>עשב ים</option><option>מבנה אדם</option><option>צפה במים</option></select></div>
+      <div><label for="att">מחוברת למצע?</label><select id="att"><option value="">בחרו</option><option>מחוברת</option><option>תלושה</option><option>לא בטוח</option></select></div>
+      <div><label for="abund">כמה יש סביב?</label><select id="abund"><option value="">בחרו</option><option>אחת בודדת</option><option>כמה</option><option>הרבה</option><option>מכסה את השטח</option></select></div>
+    </div>
+    <label for="notes">הערות</label><textarea id="notes" maxlength="1000" placeholder="ריח, מרקם, בעלי חיים עליה…"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>מי צפה</legend>
+    <div class="row">
+      <div><label for="who">כינוי (לא שם מלא)</label><input id="who" maxlength="60" autocomplete="nickname"></div>
+      <div><label for="age">קבוצה</label><select id="age"><option value="">בחרו</option><option>ילד/ה עם מבוגר</option><option>כיתה / קבוצה</option><option>מבוגר/ת</option><option>צולל/ת</option></select></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>דגימה פיזית</legend>
+    <label class="chk"><input type="checkbox" id="sample"> לקחתי דגימה למעבדה</label>
+    <div id="samplebox" hidden>
+      <p class="hint">רק בליווי מבוגר ובמקום שמותר בו איסוף. בשמורות טבע צריך היתר מרשות הטבע והגנים.</p>
+      <label for="pres">איך נשמרה</label>
+      <select id="pres"><option>שקית עם מי ים, בקירור</option><option>סיליקה ג'ל (ל-DNA)</option><option>הוקפאה</option><option>כבישה על נייר</option><option>אחר</option></select>
+      <p class="hint">אחרי השמירה תקבלו קוד. כתבו אותו בעיפרון על פתק עמיד למים בתוך השקית.</p>
+    </div>
+  </fieldset>
+  <p id="formerr" class="msg err" hidden></p>
+  <button class="btn pri big" type="submit" id="save">שמירה וקבלת קוד</button>
+  </div>
+</form>
+
+<div id="done" hidden>
+  <h2>התצפית נשמרה</h2>
+  <p class="hint">קוד הקטלוג של האצה:</p>
+  <div class="code" id="dcode"></div>
+  <div id="qr"></div>
+  <p id="dsync" class="msg"></p>
+  <p id="dsample" class="msg" hidden>כתבו את הקוד בעיפרון על פתק עמיד למים, שימו אותו בתוך השקית, ומסרו למעבדה תוך 24 שעות.</p>
+  <div class="acts">
+    <button class="btn" type="button" id="cpcode">העתקת הקוד</button>
+    <button class="btn pri" type="button" id="again">תצפית חדשה</button>
+  </div>
+</div>
+</section>
+
+<section class="view" id="v-list" hidden>
+  <div class="stats">
+    <div><b id="s-n">0</b>תצפיות</div>
+    <div><b id="s-s">0</b>דגימות</div>
+    <div><b id="s-site">0</b>אתרים</div>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="חיפוש לפי קוד, אתר או כינוי">
+    <label class="chk"><input type="checkbox" id="onlys"> רק דגימות</label>
+    <label class="chk"><input type="checkbox" id="onlym"> רק שלי</label>
+    <button class="btn" type="button" id="csv">העתקה כ-CSV</button>
+    <button class="btn" type="button" id="reload">רענון</button>
+  </div>
+  <textarea id="csvbox" hidden readonly></textarea>
+  <div class="cards" id="cards"></div>
+</section>
+
+<div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="shcode">
+  <div class="top"><h2 id="shcode"></h2><button class="btn" type="button" id="shx">סגירה</button></div>
+  <div id="shbody"></div>
+</div></div>
+
+<section class="view guide" id="v-guide" hidden>
+  <h2>התקנה במסך הבית</h2>
+  <div class="box" id="installbox">
+    <p style="margin:0 0 8px"><b>אנדרואיד (כרום):</b> תפריט ⋮ ← "התקנת אפליקציה" או "הוספה למסך הבית".</p>
+    <p style="margin:0"><b>אייפון (ספארי):</b> כפתור השיתוף ← "הוספה למסך הבית".</p>
+    <button class="btn pri" type="button" id="installbtn" hidden style="margin-top:10px">התקנה עכשיו</button>
+  </div>
+  <h2>איך מצלמים טוב</h2>
+  <ul>
+    <li>מניחים את המטבע או הסרגל צמוד לאצה ובאותו גובה, לא מעליה ולא מתחתיה.</li>
+    <li>מצלמים ישר מלמעלה, לא באלכסון. צילום בזווית מעוות את המדידה.</li>
+    <li>כל האצה בתוך התמונה וממלאת את רובה.</li>
+    <li>מצלמים עוד תמונה מקרוב של פרט מזהה: הסתעפות, שלפוחיות, נקודת החיבור לסלע.</li>
+    <li>מתחת למים מתקרבים במקום להשתמש בזום.</li>
+    <li>לא מצלמים פנים של אנשים.</li>
+  </ul>
+  <h2>חפצי סקאלה מומלצים</h2>
+  <div class="refs" id="refgrid"></div>
+  <p class="hint">הקטרים לפי בנק ישראל. מודדים לרוחב המטבע, מקצה לקצה.</p>
+
+  <h2>איך לוקחים דגימה למעבדה</h2>
+  <div class="box"><b>לפני הכול:</b> איסוף רק בליווי מבוגר ורק במקום שמותר. בשמורות טבע, כמו שמורת חוף אלמוג, צריך היתר מרשות הטבע והגנים.</div>
+  <ol>
+    <li>מצלמים ושומרים את התצפית באפליקציה, ומקבלים קוד.</li>
+    <li>לוקחים חלק קטן בלבד, לא את כל האצה.</li>
+    <li>שמים בשקית זיפ עם מעט מי ים מאותו מקום.</li>
+    <li>כותבים את הקוד בעיפרון על פתק עמיד למים ושמים בתוך השקית, וגם בטוש על השקית מבחוץ.</li>
+    <li>שומרים בצל ובצידנית, לא ישירות על קרח.</li>
+    <li>לבדיקת DNA: חתיכה קטנה ונקייה בשקית נפרדת עם סיליקה ג'ל.</li>
+    <li>מוסרים למעבדה תוך 24 שעות. <span id="labc"></span></li>
+  </ol>
+  <h2>בטיחות בים</h2>
+  <ul>
+    <li>לא נכנסים למים לבד, וילדים רק עם מבוגר.</li>
+    <li>נועלים נעלי מים ולא דורכים על אלמוגים.</li>
+    <li>לא נוגעים בקיפודי ים, באלמוגים או בדגים, וזהירות מדג אבן.</li>
+  </ul>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const CFG=window.APP_CONFIG||{};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REFS=[
+  {id:'c10',name:'מטבע 10 ₪',mm:23},
+  {id:'c5',name:'מטבע 5 ₪',mm:24},
+  {id:'c2',name:'מטבע 2 ₪',mm:21.6},
+  {id:'c1',name:'מטבע 1 ₪',mm:18},
+  {id:'a10',name:'10 אגורות',mm:22},
+  {id:'card',name:'כרטיס אשראי (צד ארוך)',mm:85.6},
+  {id:'cust',name:'סרגל / אורך אחר',mm:0}
+];
+const SITES=[
+  {n:'בחרו אתר',lat:'',lon:''},
+  {n:'החוף הצפוני',lat:29.552,lon:34.962},
+  {n:'חוף המגדלור',lat:29.5435,lon:34.953},
+  {n:'חוף הדולפינים',lat:29.537,lon:34.947},
+  {n:'חוף מוש',lat:29.53,lon:34.942},
+  {n:'שמורת חוף אלמוג',lat:29.508,lon:34.92},
+  {n:'הגן היפני',lat:29.5025,lon:34.9175},
+  {n:'חוף הנסיכה',lat:29.4935,lon:34.905},
+  {n:'אתר אחר (הזינו קואורדינטות)',lat:'',lon:''}
+];
+
+/* ---------- connection ---------- */
+const configured=CFG.SUPABASE_URL&&!/YOUR_/.test(CFG.SUPABASE_URL)&&CFG.SUPABASE_KEY&&!/YOUR_/.test(CFG.SUPABASE_KEY);
+let sb=null;
+try{if(configured&&window.supabase)sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:false}})}catch(e){sb=null}
+function status(t,warn){const s=$('#status');s.textContent=t;s.classList.toggle('warn',!!warn)}
+
+/* ---------- local stores ---------- */
+const MINE='algae-mine';
+const mine=()=>{try{return JSON.parse(localStorage.getItem(MINE)||'[]')}catch(e){return[]}};
+const addMine=c=>{try{const a=mine();a.push(c);localStorage.setItem(MINE,JSON.stringify(a))}catch(e){}};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('algae',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'code'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function qTx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('q',mode),st=t.objectStore('q'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const qPut=it=>qTx('readwrite',s=>s.put(it));
+const qDel=c=>qTx('readwrite',s=>s.delete(c));
+const qAll=()=>qTx('readonly',s=>s.getAll()).then(a=>a||[]).catch(()=>[]);
+
+/* ---------- basics ---------- */
+$('#ref').innerHTML=REFS.map(r=>`<option value="${r.id}">${r.name}${r.mm?` · ${r.mm} מ"מ`:''}</option>`).join('');
+$('#refgrid').innerHTML=REFS.filter(r=>r.mm).map(r=>`<div><b>${r.mm}</b>מ"מ · ${r.name}</div>`).join('');
+$('#site').innerHTML=SITES.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
+$('#labc').textContent=CFG.LAB_CONTACT||'';
+const pad=n=>String(n).padStart(2,'0');
+function setNow(){const d=new Date();$('#date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('#time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`}
+setNow();
+
+function show(v){
+  if(!['new','list','guide'].includes(v))v='new';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  if(v==='list')loadList();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- EXIF (GPS + date) ---------- */
+function readExif(buf){
+  const v=new DataView(buf);
+  if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;
+  let o=2;
+  while(o+4<v.byteLength){
+    const m=v.getUint16(o);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);
+    if((m&0xFF00)!==0xFF00)break;
+    o+=2+v.getUint16(o+2);
+  }
+  return null;
+}
+function tiff(v,t){
+  const le=v.getUint16(t)===0x4949,g16=p=>v.getUint16(p,le),g32=p=>v.getUint32(p,le);
+  const ifd=p=>{const n=g16(p),out={};for(let i=0;i<n;i++){const e=p+2+i*12;out[g16(e)]=e}return out};
+  const out={},i0=ifd(t+g32(t+4));
+  const str=(e,len)=>{let s='',p=t+g32(e+8);for(let i=0;i<len;i++){const c=v.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c)}return s};
+  const rat=p=>g32(p)/(g32(p+4)||1);
+  if(i0[0x8769]){const ex=ifd(t+g32(i0[0x8769]+8));if(ex[0x9003])out.dt=str(ex[0x9003],19)}
+  if(i0[0x8825]){
+    const g=ifd(t+g32(i0[0x8825]+8));
+    const dms=e=>{const p=t+g32(e+8);return rat(p)+rat(p+8)/60+rat(p+16)/3600};
+    if(g[2]&&g[4]){
+      let la=dms(g[2]),lo=dms(g[4]);
+      if(g[1]&&String.fromCharCode(v.getUint8(g[1]+8))==='S')la=-la;
+      if(g[3]&&String.fromCharCode(v.getUint8(g[3]+8))==='W')lo=-lo;
+      if(isFinite(la)&&isFinite(lo)&&(la||lo))out.gps=[la,lo];
+    }
+  }
+  return out;
+}
+
+/* ---------- photo ---------- */
+let base=document.createElement('canvas'),thumb='',photoBlob=null,locSrc='',locAcc=null;
+async function onPhoto(f){
+  if(!f)return;
+  $('#camtxt').textContent='טוען…';
+  try{
+    const ex=readExif(await f.arrayBuffer());
+    if(ex?.gps&&!$('#lat').value){$('#lat').value=ex.gps[0].toFixed(5);$('#lon').value=ex.gps[1].toFixed(5);locSrc='GPS מהתמונה';locAcc=null;$('#lochint').textContent='המיקום נלקח מהתמונה. אפשר לתקן.'}
+    if(ex?.dt){const m=ex.dt.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);if(m){$('#date').value=`${m[1]}-${m[2]}-${m[3]}`;$('#time').value=`${m[4]}:${m[5]}`}}
+  }catch(err){}
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
+    base.width=Math.round(im.naturalWidth*s);base.height=Math.round(im.naturalHeight*s);
+    base.getContext('2d').drawImage(im,0,0,base.width,base.height);
+    base.toBlob(b=>{photoBlob=b},'image/jpeg',.85);
+    const t=document.createElement('canvas'),ts=Math.min(1,360/Math.max(base.width,base.height));
+    t.width=Math.round(base.width*ts);t.height=Math.round(base.height*ts);
+    t.getContext('2d').drawImage(base,0,0,t.width,t.height);
+    thumb=t.toDataURL('image/jpeg',.6);
+    URL.revokeObjectURL(url);
+    pts={ref:[],len:[],wid:[]};setMode('ref');
+    $('#stage').hidden=false;$('#camtxt').textContent='צילום מחדש';
+    draw();calc();
+    $('#stage').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  im.onerror=()=>{$('#camtxt').textContent='לא הצלחתי לפתוח. נסו שוב.'};
+  im.src=url;
+}
+$('#cam').addEventListener('change',e=>onPhoto(e.target.files[0]));
+$('#gal').addEventListener('change',e=>onPhoto(e.target.files[0]));
+
+/* ---------- measuring ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let pts={ref:[],len:[],wid:[]},mode='ref',drag=null,res={len:null,wid:null};
+const COL={ref:'#ff5a3c',len:'#3fd27f',wid:'#ffc21a'};
+const HINT={ref:'געו בשני צדי המטבע, לרוחב הקוטר. אפשר לגרור נקודה כדי לדייק.',len:'געו בבסיס האצה ובקצה הרחוק ביותר שלה.',wid:'געו בשני הצדדים של החלק הרחב ביותר.'};
+function setMode(m){mode=m;['ref','len','wid'].forEach(k=>$('#m-'+k).setAttribute('aria-pressed',k===m));$('#mhint').textContent=HINT[m]}
+setMode('ref');
+['ref','len','wid'].forEach(k=>$('#m-'+k).addEventListener('click',()=>setMode(k)));
+const dist=a=>a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0;
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function refMm(){const r=REFS.find(x=>x.id===$('#ref').value);return r.mm||parseFloat($('#cust').value)||0}
+function draw(){
+  if(!base.width)return;
+  cv.width=base.width;cv.height=base.height;ctx.drawImage(base,0,0);
+  const w=Math.max(3,cv.width/260);
+  for(const k of ['ref','len','wid']){
+    const a=pts[k];ctx.strokeStyle=COL[k];ctx.fillStyle=COL[k];ctx.lineWidth=w;
+    if(a.length===2){ctx.beginPath();ctx.moveTo(a[0].x,a[0].y);ctx.lineTo(a[1].x,a[1].y);ctx.stroke()}
+    for(const p of a){ctx.beginPath();ctx.arc(p.x,p.y,w*2.6,0,7);ctx.fill();ctx.lineWidth=w/2;ctx.strokeStyle='#fff';ctx.stroke();ctx.strokeStyle=COL[k];ctx.lineWidth=w}
+  }
+  if(drag){
+    const p=drag.p,r=cv.width/7,src=r/2.5;
+    const cx=p.x<cv.width/2?cv.width-r-10:r+10,cy=r+10;
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();
+    ctx.drawImage(base,p.x-src,p.y-src,src*2,src*2,cx-r,cy-r,r*2,r*2);
+    ctx.strokeStyle=COL[mode];ctx.lineWidth=w/1.5;ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
+    ctx.restore();ctx.lineWidth=w;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+  }
+}
+function calc(){
+  const pr=dist(pts.ref),mm=refMm(),k=pr&&mm?pr/mm:0;
+  res.len=k&&dist(pts.len)?dist(pts.len)/k:null;
+  res.wid=k&&dist(pts.wid)?dist(pts.wid)/k:null;
+  $('#r-px').textContent=k?k.toFixed(1):'–';
+  $('#r-len').textContent=res.len?(res.len/10).toFixed(1):'–';
+  $('#r-wid').textContent=res.wid?(res.wid/10).toFixed(1):'–';
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!base.width)return;e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}
+  const p=pos(e),a=pts[mode],hit=cv.width/22;
+  let i=a.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<hit);
+  if(i<0){if(a.length>=2)a.length=0;a.push(p);i=a.length-1}
+  a[i]=p;drag={i,p};draw();calc();
+});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);pts[mode][drag.i]=p;drag.p=p;draw();calc()});
+const end=()=>{if(!drag)return;drag=null;if(pts[mode].length===2&&mode==='ref'&&pts.len.length<2)setMode('len');draw()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+$('#clr').addEventListener('click',()=>{pts={ref:[],len:[],wid:[]};setMode('ref');draw();calc()});
+$('#ref').addEventListener('change',()=>{$('#custwrap').hidden=$('#ref').value!=='cust';calc()});
+$('#cust').addEventListener('input',calc);
+
+/* ---------- location ---------- */
+$('#gps').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('#lochint').textContent='הטלפון לא מאפשר מיקום. בחרו אתר מהרשימה.';return}
+  $('#gps').textContent='מאתר…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('#lat').value=p.coords.latitude.toFixed(5);$('#lon').value=p.coords.longitude.toFixed(5);
+    locSrc='GPS של הטלפון';locAcc=Math.round(p.coords.accuracy);
+    $('#lochint').textContent=`המיקום נקלט, בדיוק של כ-${locAcc} מטרים.`;$('#gps').textContent='עדכון המיקום';
+  },err=>{
+    $('#lochint').textContent=err.code===1?'לא ניתנה הרשאת מיקום. אפשר לאשר בהגדרות הטלפון, או לבחור אתר.':'לא הצלחתי לקבל מיקום. נסו שוב או בחרו אתר.';
+    $('#gps').textContent='המיקום שלי עכשיו';
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+});
+$('#site').addEventListener('change',()=>{const s=SITES[$('#site').value];if(s.lat!==''){$('#lat').value=s.lat;$('#lon').value=s.lon;locSrc='אתר מהרשימה (משוער)';locAcc=null}});
+['lat','lon'].forEach(id=>$('#'+id).addEventListener('input',()=>{locSrc='הוזן ידנית';locAcc=null}));
+$('#sample').addEventListener('change',()=>$('#samplebox').hidden=!$('#sample').checked);
+
+/* ---------- save & sync ---------- */
+function newCode(y){
+  const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let c='';
+  for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];
+  return `${CFG.CODE_PREFIX||'EIL-ALG'}-${y}-${c}`;
+}
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const txt=v=>(v||'').trim()||null;
+
+async function sendOne(it){
+  const row={...it.row};
+  if(it.blob){
+    const path=`${row.obs_date?row.obs_date.slice(0,4):'nodate'}/${row.code}.jpg`;
+    const up=await sb.storage.from('photos').upload(path,it.blob,{contentType:'image/jpeg',upsert:false});
+    if(up.error&&!/exist|duplicate|409/i.test(String(up.error.message)+String(up.error.statusCode||'')))throw up.error;
+    row.photo_path=path;
+  }
+  const ins=await sb.from('observations').insert(row);
+  if(ins.error&&ins.error.code!=='23505')throw ins.error;
+}
+let syncing=false;
+async function sync(){
+  if(syncing)return;syncing=true;
+  try{
+    const q=await qAll();
+    if(!q.length){statusIdle();return}
+    if(!sb){status(`${q.length} תצפיות שמורות בטלפון וממתינות לשליחה.`+(configured?'':' האפליקציה עוד לא חוברה למאגר.'),true);return}
+    if(!navigator.onLine){status(`אין קליטה. ${q.length} תצפיות שמורות בטלפון ויישלחו לבד כשתחזור קליטה.`,true);return}
+    status(`שולח ${q.length} תצפיות…`);
+    let sent=0,fail=null;
+    for(const it of q){try{await sendOne(it);await qDel(it.code);sent++}catch(e){fail=e;break}}
+    const left=q.length-sent;
+    if(left){status(`${left} תצפיות ממתינות לשליחה. ננסה שוב בעוד דקה.`,true);console.warn(fail)}
+    else{status(`כל התצפיות נשלחו ✓`);setTimeout(statusIdle,4000)}
+    if(sent&&!$('#v-list').hidden)loadList();
+  }finally{syncing=false}
+}
+function statusIdle(){
+  if(!configured)status('האפליקציה עוד לא חוברה למאגר. תצפיות נשמרות בטלפון בלבד (ראו הוראות ההתקנה).',true);
+  else if(!sb)status('ספריית החיבור לא נטענה. בדקו קליטה ורעננו. בינתיים התצפיות נשמרות בטלפון.',true);
+  else status('מחובר למאגר. כל תצפית נשלחת ישירות למעבדה.');
+}
+window.addEventListener('online',sync);
+setInterval(()=>{qAll().then(q=>{if(q.length)sync()})},60000);
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const err=$('#formerr');err.hidden=true;
+  const miss=[];
+  if(!thumb)miss.push('תמונה');
+  if(!$('#date').value)miss.push('תאריך');
+  if(!$('#lat').value&&!(+$('#site').value))miss.push('מיקום או אתר');
+  if(miss.length){err.textContent='חסר: '+miss.join(', ');err.hidden=false;return}
+  const site=SITES[$('#site').value],r=REFS.find(x=>x.id===$('#ref').value);
+  const date=$('#date').value;
+  const row={
+    code:newCode(date.slice(0,4)),ts:Date.now(),obs_date:date,obs_time:txt($('#time').value),
+    site:+$('#site').value?site.n:null,lat:num($('#lat').value),lon:num($('#lon').value),loc_src:txt(locSrc),loc_accuracy_m:locAcc,
+    depth_m:num($('#depth').value),habitat:txt($('#habitat').value),
+    color:txt($('#color').value),shape:txt($('#shape').value),substrate:txt($('#sub').value),attached:txt($('#att').value),abundance:txt($('#abund').value),
+    notes:txt($('#notes').value.slice(0,1000)),observer:txt($('#who').value.slice(0,60)),grp:txt($('#age').value),
+    scale:r.id==='cust'?`אורך אחר ${refMm()} מ"מ`:r.name,scale_mm:refMm()||null,
+    length_cm:res.len?+(res.len/10).toFixed(1):null,width_cm:res.wid?+(res.wid/10).toFixed(1):null,
+    sample:$('#sample').checked,preservation:$('#sample').checked?$('#pres').value:null,
+    thumb
+  };
+  try{localStorage.setItem('algae-who',$('#who').value)}catch(x){}
+  $('#save').disabled=true;
+  try{await qPut({code:row.code,row,blob:photoBlob})}
+  catch(x){$('#save').disabled=false;err.textContent='לא הצלחתי לשמור בטלפון. נסו שוב.';err.hidden=false;return}
+  $('#save').disabled=false;
+  addMine(row.code);
+  $('#formbody').hidden=true;$('#done').hidden=false;
+  $('#dcode').textContent=row.code;$('#qr').innerHTML=qr(row.code);$('#qr').hidden=!$('#qr').innerHTML;
+  $('#dsample').hidden=!row.sample;
+  $('#dsync').textContent='שולח למעבדה…';
+  window.scrollTo({top:0});
+  await sync();
+  const still=(await qAll()).some(i=>i.code===row.code);
+  $('#dsync').textContent=still?'התצפית שמורה בטלפון ותישלח לבד כשתהיה קליטה. הקוד כבר תקף.':'התצפית נשלחה למעבדה ✓';
+});
+function qr(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag(5,2)}catch(e){return ''}}
+$('#cpcode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#dcode').textContent);$('#cpcode').textContent='הועתק'}catch(e){$('#cpcode').textContent='לא ניתן להעתיק'}});
+function resetForm(){
+  $('#f').reset();setNow();thumb='';photoBlob=null;locSrc='';locAcc=null;base.width=0;pts={ref:[],len:[],wid:[]};res={len:null,wid:null};
+  try{$('#who').value=localStorage.getItem('algae-who')||''}catch(x){}
+  $('#stage').hidden=true;$('#camtxt').textContent='צילום עכשיו';$('#samplebox').hidden=true;$('#custwrap').hidden=true;$('#gps').textContent='המיקום שלי עכשיו';
+  $('#lochint').textContent='אפשר להשתמש במיקום הטלפון, לבחור אתר, או שהמיקום יילקח מהתמונה.';
+  $('#formbody').hidden=false;$('#done').hidden=true;$('#cpcode').textContent='העתקת הקוד';calc();setMode('ref');
+}
+$('#again').addEventListener('click',()=>{resetForm();window.scrollTo({top:0})});
+try{$('#who').value=localStorage.getItem('algae-who')||''}catch(x){}
+
+/* ---------- list ---------- */
+let obs=[];
+const COLS='code,ts,obs_date,obs_time,site,lat,lon,loc_src,loc_accuracy_m,depth_m,habitat,color,shape,substrate,attached,abundance,notes,observer,grp,scale,scale_mm,length_cm,width_cm,sample,preservation,photo_path,thumb,status,species';
+async function loadList(){
+  const pend=(await qAll()).map(i=>({...i.row,status:'ממתין לשליחה',_pending:true}));
+  let remote=[];
+  if(sb&&navigator.onLine){
+    const {data,error}=await sb.from('observations').select(COLS).order('ts',{ascending:false}).limit(150);
+    if(!error&&data)remote=data;
+  }
+  const seen=new Set(pend.map(o=>o.code));
+  obs=[...pend,...remote.filter(o=>!seen.has(o.code))];
+  renderList();
+}
+const img=s=>typeof s==='string'&&s.startsWith('data:image/')?s:'';
+const photoUrl=p=>sb&&p?sb.storage.from('photos').getPublicUrl(p).data.publicUrl:'';
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),os=$('#onlys').checked,om=$('#onlym').checked,my=new Set(mine());
+  return obs.filter(o=>(!os||o.sample)&&(!om||my.has(o.code))&&(!q||[o.code,o.site,o.observer,o.species].join(' ').toLowerCase().includes(q)));
+}
+function tag(o){
+  if(o._pending)return '<span class="tag wait">ממתין לשליחה</span>';
+  if(o.status&&o.status!=='ממתין לאימות')return `<span class="tag ok">${esc(o.status)}</span>`;
+  return '';
+}
+function renderList(){
+  $('#s-n').textContent=obs.length;
+  $('#s-s').textContent=obs.filter(o=>o.sample).length;
+  $('#s-site').textContent=new Set(obs.map(o=>o.site||(o.lat!=null&&(+o.lat).toFixed(2)+','+(+o.lon).toFixed(2))).filter(Boolean)).size;
+  const a=filtered();
+  $('#cards').innerHTML=a.length?a.map(o=>`<button class="card" data-c="${esc(o.code)}">${img(o.thumb)?`<img src="${esc(img(o.thumb))}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(o.code)}</b>${o.sample?'<span class="tag">דגימה</span>':''}${tag(o)}<small>${esc(o.obs_date)} ${esc(o.obs_time||'')} · ${esc(o.site||'קואורדינטות')}</small><small>${o.species?esc(o.species)+' · ':''}${o.length_cm?`אורך ${esc(o.length_cm)} ס"מ · `:''}${esc(o.color||'')}${o.observer?' · '+esc(o.observer):''}</small></span></button>`).join(''):'<p class="empty">עוד אין תצפיות. התצפית הראשונה מחכה לכם בים.</p>';
+}
+$('#q').addEventListener('input',renderList);$('#onlys').addEventListener('change',renderList);$('#onlym').addEventListener('change',renderList);
+$('#reload').addEventListener('click',()=>{sync();loadList()});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)openSheet(obs.find(o=>o.code===b.dataset.c))});
+const LABELS=[['species','זיהוי במעבדה'],['status','סטטוס'],['obs_date','תאריך'],['obs_time','שעה'],['site','אתר'],['lat','קו רוחב'],['lon','קו אורך'],['loc_src','מקור המיקום'],['loc_accuracy_m','דיוק (מ׳)'],['depth_m','עומק (מ׳)'],['habitat','היכן'],['length_cm','אורך (ס"מ)'],['width_cm','רוחב (ס"מ)'],['scale','סקאלה'],['color','צבע'],['shape','צורה'],['substrate','מצע'],['attached','חיבור'],['abundance','שכיחות'],['observer','כינוי'],['grp','קבוצה'],['preservation','שימור הדגימה'],['notes','הערות']];
+function openSheet(o){
+  if(!o)return;
+  const full=photoUrl(o.photo_path);
+  $('#shcode').textContent=o.code;
+  $('#shbody').innerHTML=`${img(o.thumb)?`<img src="${esc(img(o.thumb))}" alt="תמונת האצה">`:''}${full.startsWith('https://')?`<p><a href="${esc(full)}" target="_blank" rel="noopener">תמונה באיכות מלאה</a></p>`:''}<dl>${LABELS.filter(([k])=>o[k]!==''&&o[k]!=null).map(([k,l])=>`<dt>${l}</dt><dd>${esc(o[k])}</dd>`).join('')}</dl><div style="text-align:center"><div id="qr2" style="display:inline-block;background:#fff;padding:8px;border-radius:12px">${qr(o.code)}</div></div>`;
+  $('#sheet').hidden=false;
+}
+$('#shx').addEventListener('click',()=>$('#sheet').hidden=true);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
+
+const CSV=['code','obs_date','obs_time','site','lat','lon','loc_src','loc_accuracy_m','depth_m','habitat','length_cm','width_cm','scale','scale_mm','color','shape','substrate','attached','abundance','sample','preservation','observer','grp','status','species','notes'];
+$('#csv').addEventListener('click',async()=>{
+  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const t=[[...CSV,'photo_url'].join(','),...filtered().map(o=>[...CSV.map(c=>q(o[c])),q(photoUrl(o.photo_path))].join(','))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('#csv').textContent='הועתק ✓';setTimeout(()=>$('#csv').textContent='העתקה כ-CSV',2000)}
+  catch(e){const b=$('#csvbox');b.hidden=false;b.value=t;b.select()}
+});
+
+/* ---------- install ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installbtn').hidden=false});
+$('#installbtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installbtn').hidden=true});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+show(location.hash.slice(1));
+statusIdle();sync();
+}
+</script>
+</body>
+</html>
