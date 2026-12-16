@@ -283,6 +283,10 @@ textarea{min-height:80px}
   <div class="refs" id="refgrid"></div>
   <p class="hint">הקטרים לפי בנק ישראל. מודדים לרוחב המטבע, מקצה לקצה.</p>
 
+  <div id="nocollect">
+  <h2>מצלמים, לא אוספים</h2>
+  <div class="box">משאירים את האצות בים. כאן רק מצלמים ומתעדים. איסוף דגימות נעשה רק בליווי חוקר ובאישור, כי חלק מהחופים הם שמורות טבע. מצאתם משהו מיוחד שכדאי לאסוף? צלמו, שמרו, וצרו קשר. הפרטים בתחתית העמוד.</div>
+  </div>
   <div id="sampleguide" hidden>
   <h2>איך לוקחים דגימה למעבדה</h2>
   <div class="box"><b>לפני הכול:</b> איסוף רק בליווי מבוגר ורק במקום שמותר. בשמורות טבע, כמו שמורת חוף אלמוג, צריך היתר מרשות הטבע והגנים.</div>
@@ -365,7 +369,7 @@ const RKEY='algae-researcher',params=new URLSearchParams(location.search);
 try{if(params.has('researcher'))localStorage.setItem(RKEY,'1');if(params.has('public'))localStorage.removeItem(RKEY)}catch(x){}
 let researcher=!!CFG.SAMPLES_PUBLIC||params.has('researcher');
 try{researcher=researcher||(!params.has('public')&&localStorage.getItem(RKEY)==='1')}catch(x){}
-$('#samplefs').hidden=!researcher;$('#sampleguide').hidden=!researcher;$('#adminlink').hidden=!researcher;
+$('#samplefs').hidden=!researcher;$('#sampleguide').hidden=!researcher;$('#adminlink').hidden=!researcher;$('#nocollect').hidden=researcher;
 if(researcher&&!CFG.SAMPLES_PUBLIC){
   const t=document.createElement('p');t.textContent='מצב חוקרים: כולל דגימות פיזיות';t.style.cssText='margin:0 0 12px;color:#ffd7cf;font-weight:700';
   document.querySelector('header .wrap>div').appendChild(t);
