@@ -262,6 +262,11 @@ textarea{min-height:80px}
 </div></div>
 
 <section class="view guide" id="v-guide" hidden>
+  <div class="box" id="welcome" style="background:var(--sea);color:#fff">
+    <h2 style="margin:0 0 6px;color:#fff">ברוכים הבאים לאצות המפרץ!</h2>
+    <p style="margin:0 0 12px">מצלמים אצות במפרץ אילת, מודדים אותן ליד מטבע או כרטיס, ועוזרים למעבדה לחקור אותן. כמה הסברים קצרים לפני שיוצאים לים:</p>
+    <a class="btn pri" href="#new" style="display:inline-flex;align-items:center;text-decoration:none">יוצאים לצלם ←</a>
+  </div>
   <h2>התקנה במסך הבית</h2>
   <div class="box" id="installbox">
     <p style="margin:0 0 8px"><b>אנדרואיד (כרום):</b> תפריט ⋮ ← "התקנת אפליקציה" או "הוספה למסך הבית".</p>
@@ -304,6 +309,7 @@ textarea{min-height:80px}
     <li>נועלים נעלי מים ולא דורכים על אלמוגים.</li>
     <li>לא נוגעים בקיפודי ים, באלמוגים או בדגים, וזהירות מדג אבן.</li>
   </ul>
+  <p style="margin:18px 0"><a class="btn pri" href="#new" style="display:inline-flex;align-items:center;text-decoration:none">יוצאים לצלם ←</a></p>
   <h2>שאלות ויצירת קשר</h2>
   <div class="box" id="contact"></div>
   <p class="hint" id="modeline"></p>
@@ -650,6 +656,10 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('#installbtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installbtn').hidden=true});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+{
+  let first=false;try{first=!localStorage.getItem('algae-seen');localStorage.setItem('algae-seen','1')}catch(x){}
+  if(!location.hash&&first)history.replaceState(null,'','#guide');
+}
 show(location.hash.slice(1));
 statusIdle();sync();
 }
