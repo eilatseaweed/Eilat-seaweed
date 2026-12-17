@@ -9,6 +9,7 @@ window.APP_CONFIG = {
   CONTACT_NAME: "איתן",
   CONTACT_PHONE: "058-5095860",
   CONTACT_EMAIL: "eitansol@ocean.org.il",
+  LAB_SITE: "https://eitansal.wixsite.com/mysite",   // אתר המעבדה
 
   // דגימות פיזיות: false = מופיע רק בקישור לחוקרים (?researcher). true = מופיע לכולם
   SAMPLES_PUBLIC: false,

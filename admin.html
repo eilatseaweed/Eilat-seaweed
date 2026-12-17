@@ -101,6 +101,7 @@ a{color:inherit}
 </main>
 
 <script src="config.js"></script>
+<script src="measure.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 {
@@ -108,6 +109,8 @@ const CFG=window.APP_CONFIG||{};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const V='מאומת',R='נדחה',P='ממתין לאימות';
+const REFS=[{id:'c10',name:'מטבע 10 ₪',mm:23},{id:'c5',name:'מטבע 5 ₪',mm:24},{id:'c2',name:'מטבע 2 ₪',mm:21.6},{id:'c1',name:'מטבע 1 ₪',mm:18},{id:'a10',name:'10 אגורות',mm:22},{id:'card',name:'כרטיס אשראי (צד ארוך)',mm:85.6},{id:'cust',name:'סרגל / אורך אחר',mm:0}];
+const refIdOf=n=>(REFS.find(r=>r.name===n)||{}).id||'c10';
 let sb=null,obs=[],filter='pending';
 function status(t,err){const s=$('#status');s.hidden=!t;s.textContent=t||'';s.classList.toggle('err',!!err)}
 
@@ -149,7 +152,7 @@ const photoUrl=p=>p?sb.storage.from('photos').getPublicUrl(p).data.publicUrl:'';
 const img=s=>typeof s==='string'&&s.startsWith('data:image/')?s:'';
 function filtered(){
   const q=$('#q').value.trim().toLowerCase(),os=$('#onlys').checked;
-  return obs.filter(o=>(filter==='all'||kind(o)===filter)&&(!os||o.sample)&&(!q||[o.code,o.site,o.observer,o.species].join(' ').toLowerCase().includes(q)));
+  return obs.filter(o=>(filter==='all'||kind(o)===filter)&&(!os||o.sample)&&(!q||[o.code,o.site,o.observer,o.species,o.school,o.class_name].join(' ').toLowerCase().includes(q)));
 }
 function render(){
   $('#n-p').textContent=obs.filter(o=>kind(o)==='pending').length;
@@ -166,7 +169,7 @@ function card(o){
   <div>
     <h2>${esc(o.code)}</h2>
     <div class="meta">${esc(o.obs_date||'')} ${esc(o.obs_time||'')} · ${esc(o.site||(o.lat!=null?o.lat+', '+o.lon:'ללא מיקום'))}${o.sample?'<span class="tag s">דגימה</span>':''}<span class="tag">${esc(o.status||P)}</span></div>
-    <div class="facts">${f('אורך (ס"מ)',o.length_cm)}${f('רוחב',o.width_cm)}${f('צבע',o.color)}${f('צורה',o.shape)}${f('מצע',o.substrate)}${f('עומק',o.depth_m)}${f('היכן',o.habitat)}${f('חיבור',o.attached)}${f('שכיחות',o.abundance)}${f('כינוי',o.observer)}${f('קבוצה',o.grp)}${f('שימור',o.preservation)}${f('מיקום',o.loc_src)}${o.lat!=null?`<span><a href="https://www.google.com/maps?q=${encodeURIComponent(o.lat+','+o.lon)}" target="_blank" rel="noopener">במפה</a></span>`:''}</div>
+    <div class="facts">${f('אורך משתתף (ס"מ)',o.length_cm)}${f('רוחב משתתף',o.width_cm)}${o.lab_length_cm!=null?`<span style="color:var(--alg)">אורך מעבדה: <b>${esc(o.lab_length_cm)} ס"מ</b>${o.lab_width_cm!=null?' · רוחב '+esc(o.lab_width_cm):''}</span>`:''}${f('בית ספר',o.school)}${f('כיתה',o.class_name)}${f('צבע',o.color)}${f('צורה',o.shape)}${f('מצע',o.substrate)}${f('עומק',o.depth_m)}${f('היכן',o.habitat)}${f('חיבור',o.attached)}${f('שכיחות',o.abundance)}${f('כינוי',o.observer)}${f('קבוצה',o.grp)}${f('שימור',o.preservation)}${f('מיקום',o.loc_src)}${o.lat!=null?`<span><a href="https://www.google.com/maps?q=${encodeURIComponent(o.lat+','+o.lon)}" target="_blank" rel="noopener">במפה</a></span>`:''}</div>
     ${o.notes?`<p class="meta">הערות המשתתף: ${esc(o.notes)}</p>`:''}
     <div class="edit">
       <input class="sp" placeholder="זיהוי (שם המין)" value="${esc(o.species||'')}">
@@ -177,6 +180,7 @@ function card(o){
       <button class="btn sm" data-a="r" type="button">נדחה</button>
       <button class="btn sm" data-a="p" type="button">החזרה להמתנה</button>
       <button class="btn sm" data-a="save" type="button">שמירת זיהוי והערות</button>
+      <button class="btn sm" data-a="meas" type="button">${o.lab_length_cm!=null?'מדידה מחדש':'מדידת מעבדה'}</button>
       <span class="grow saved"></span>
       <button class="btn sm" data-a="del" type="button" style="color:var(--cor)">מחיקה</button>
     </div>
@@ -189,6 +193,17 @@ $('#list').addEventListener('click',async e=>{
   const note=el.querySelector('.saved'),a=b.dataset.a;
   const patch={species:el.querySelector('.sp').value.trim()||null,lab_notes:el.querySelector('.ln').value.trim()||null};
   if(a==='v')patch.status=V;if(a==='r')patch.status=R;if(a==='p')patch.status=P;
+  if(a==='meas'){
+    const src=photoUrl(o.photo_path)||img(o.thumb);
+    if(!src){note.textContent='אין תמונה למדידה';return}
+    const r=await Measurer.open({src,refs:REFS,refId:refIdOf(o.lab_scale||o.scale)});
+    if(!r)return;
+    const mp={lab_length_cm:+(r.lenMm/10).toFixed(1),lab_width_cm:r.widMm?+(r.widMm/10).toFixed(1):null,lab_scale:r.refName,lab_measured_at:new Date().toISOString()};
+    note.textContent='שומר…';
+    const {error}=await sb.from('observations').update(mp).eq('code',code);
+    if(error){note.textContent=/lab_/.test(error.message)?'צריך קודם להריץ את קוד ה-SQL של העדכון ב-Supabase.':'השמירה נכשלה: '+error.message;return}
+    Object.assign(o,mp);render();status(`נשמרה מדידת מעבדה ל-${code}: ${mp.lab_length_cm} ס"מ.`);setTimeout(()=>status(''),3000);return;
+  }
   if(a==='del'){
     if(!confirm(`למחוק לצמיתות את התצפית ${code}, כולל התמונה? אי אפשר לבטל.`))return;
     b.disabled=true;
@@ -210,10 +225,10 @@ document.querySelectorAll('.stats button').forEach(b=>b.addEventListener('click'
 $('#q').addEventListener('input',render);$('#onlys').addEventListener('change',render);
 $('#reload').addEventListener('click',load);
 
-const COLS=['code','obs_date','obs_time','site','lat','lon','loc_src','loc_accuracy_m','depth_m','habitat','length_cm','width_cm','scale','scale_mm','color','shape','substrate','attached','abundance','sample','preservation','observer','grp','status','species','lab_notes','notes','created_at'];
+const COLS=['code','obs_date','obs_time','site','lat','lon','loc_src','loc_accuracy_m','depth_m','habitat','best_length_cm','length_cm','width_cm','scale','scale_mm','lab_length_cm','lab_width_cm','lab_scale','lab_measured_at','color','shape','substrate','attached','abundance','sample','preservation','observer','grp','school','class_name','status','species','lab_notes','notes','created_at'];
 $('#csv').addEventListener('click',()=>{
   const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  const rows=[[...COLS,'photo_url'].join(','),...filtered().map(o=>[...COLS.map(c=>q(o[c])),q(photoUrl(o.photo_path))].join(','))];
+  const rows=[[...COLS,'photo_url'].join(','),...filtered().map(o=>[...COLS.map(c=>q(c==='best_length_cm'?(o.lab_length_cm??o.length_cm):o[c])),q(photoUrl(o.photo_path))].join(','))];
   const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const d=new Date(),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`algae-observations-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.csv`;

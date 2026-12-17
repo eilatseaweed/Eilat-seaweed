@@ -1,6 +1,6 @@
 // Service worker: lets the app open on the beach without reception.
-const CACHE = 'algae-v2';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'algae-v3';
+const SHELL = ['./', './index.html', './config.js', './measure.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
